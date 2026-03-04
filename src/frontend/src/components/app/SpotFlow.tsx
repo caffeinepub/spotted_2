@@ -28,7 +28,8 @@ import type { Car, Spot } from "../../backend.d";
 import { useCamera } from "../../camera/useCamera";
 import { useBlobStorage } from "../../hooks/useBlobStorage";
 import { useSubmitSpot } from "../../hooks/useQueries";
-import { CAR_MAKES, MOCK_CARS, RARITY_CONFIG } from "../../lib/mockData";
+import { useCars } from "../../lib/CarsContext";
+import { RARITY_CONFIG } from "../../lib/mockData";
 import { RarityBadge } from "./RarityBadge";
 
 type Step = "camera" | "car" | "location" | "result";
@@ -94,6 +95,7 @@ export function SpotFlow({ onClose }: SpotFlowProps) {
   const [showConfetti, setShowConfetti] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const { carsMap, carsList } = useCars();
   const camera = useCamera({ facingMode: "environment" });
   const { upload, isUploading, uploadProgress } = useBlobStorage();
   const submitSpot = useSubmitSpot();
@@ -108,11 +110,12 @@ export function SpotFlow({ onClose }: SpotFlowProps) {
   }, []);
 
   // Get filtered cars by make
+  const carMakes = [...new Set(carsList.map((c) => c.make))].sort();
   const filteredCars = selectedMake
-    ? MOCK_CARS.filter((c) => c.make === selectedMake)
-    : MOCK_CARS;
+    ? carsList.filter((c) => c.make === selectedMake)
+    : carsList;
 
-  const selectedCar = MOCK_CARS.find((c) => c.id === selectedCarId) ?? null;
+  const selectedCar = carsMap.get(selectedCarId) ?? null;
 
   const handleCapture = useCallback(async () => {
     const file = await camera.capturePhoto();
@@ -412,7 +415,7 @@ export function SpotFlow({ onClose }: SpotFlowProps) {
                         <SelectValue placeholder="Select make..." />
                       </SelectTrigger>
                       <SelectContent className="bg-popover border-border">
-                        {CAR_MAKES.map((make) => (
+                        {carMakes.map((make) => (
                           <SelectItem key={make} value={make}>
                             {make}
                           </SelectItem>

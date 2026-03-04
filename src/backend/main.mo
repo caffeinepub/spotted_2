@@ -8,11 +8,13 @@ import Time "mo:core/Time";
 import Order "mo:core/Order";
 import List "mo:core/List";
 import Nat "mo:core/Nat";
-
+import Set "mo:core/Set";
 import MixinAuthorization "authorization/MixinAuthorization";
 import MixinStorage "blob-storage/Mixin";
 import Storage "blob-storage/Storage";
+
 import AccessControl "authorization/access-control";
+
 
 actor {
   let accessControlState = AccessControl.initState();
@@ -34,6 +36,7 @@ actor {
   };
 
   public type UserProfile = {
+    id : Principal;
     username : Text;
     displayName : Text;
     city : Text;
@@ -183,6 +186,7 @@ actor {
     };
 
     let profile : UserProfile = {
+      id = caller;
       username;
       displayName;
       city;
@@ -249,7 +253,7 @@ actor {
   };
 
   // Required by frontend
-  public query ({ caller }) func getUserProfile(user: Principal) : async ?UserProfile {
+  public query ({ caller }) func getUserProfile(user : Principal) : async ?UserProfile {
     if (caller != user and not AccessControl.isAdmin(accessControlState, caller)) {
       Runtime.trap("Unauthorized: Can only view your own profile");
     };
@@ -373,17 +377,275 @@ actor {
   };
 
   public query ({ caller }) func getCarMakes() : async [Text] {
-    // Public car database - anyone can query
-    let carsArray = cars.values().toArray();
-    let filteredArray = carsArray.filter(
-      func(car) {
-        let sameMake = carsArray.filter(
-          func(otherCar) { otherCar.make == car.make }
-        );
-        sameMake.size() == 1;
-      }
-    );
-    filteredArray.map(func(car) { car.make });
+    // FIXED: Return deduplicated list of all car makes
+    let carMakerSet = Set.empty<Text>();
+
+    for ((_, car) in cars.entries()) {
+      carMakerSet.add(car.make);
+    };
+
+    carMakerSet.toArray();
+  };
+
+  public query ({ caller }) func getAllCars() : async [Car] {
+    // Public query - anyone can view all cars
+    cars.values().toArray();
+  };
+
+  public shared ({ caller }) func initializeCarDatabase() : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only authenticated users can initialize database");
+    };
+
+    // Idempotent: if cars map already has entries, do nothing
+    if (not cars.isEmpty()) { return () };
+
+    let carArray : [Car] = [
+      {
+        id = "car-001";
+        make = "Toyota";
+        model = "Camry";
+        generation = ?"XV70";
+        yearStart = 2018;
+        yearEnd = ?2024;
+        rarityTier = #common;
+        baseXP = 50;
+        category = "Sedan";
+        engineType = ?"2.5L I4";
+      },
+      {
+        id = "car-002";
+        make = "Honda";
+        model = "Civic";
+        generation = ?"11th Gen";
+        yearStart = 2022;
+        yearEnd = null;
+        rarityTier = #common;
+        baseXP = 55;
+        category = "Sedan";
+        engineType = ?"1.5L Turbo";
+      },
+      {
+        id = "car-003";
+        make = "Ford";
+        model = "F-150";
+        generation = ?"14th Gen";
+        yearStart = 2021;
+        yearEnd = null;
+        rarityTier = #common;
+        baseXP = 50;
+        category = "Truck";
+        engineType = ?"3.5L V6 EcoBoost";
+      },
+      {
+        id = "car-004";
+        make = "Chevrolet";
+        model = "Malibu";
+        generation = null;
+        yearStart = 2019;
+        yearEnd = null;
+        rarityTier = #common;
+        baseXP = 45;
+        category = "Sedan";
+        engineType = ?"1.5L Turbo";
+      },
+      {
+        id = "car-005";
+        make = "BMW";
+        model = "3 Series";
+        generation = ?"G20";
+        yearStart = 2019;
+        yearEnd = null;
+        rarityTier = #uncommon;
+        baseXP = 120;
+        category = "Sedan";
+        engineType = ?"2.0L Turbo";
+      },
+      {
+        id = "car-006";
+        make = "Mercedes-Benz";
+        model = "C-Class";
+        generation = ?"W206";
+        yearStart = 2021;
+        yearEnd = null;
+        rarityTier = #uncommon;
+        baseXP = 130;
+        category = "Sedan";
+        engineType = ?"1.5L Mild Hybrid";
+      },
+      {
+        id = "car-007";
+        make = "Audi";
+        model = "A4";
+        generation = ?"B9";
+        yearStart = 2016;
+        yearEnd = null;
+        rarityTier = #uncommon;
+        baseXP = 125;
+        category = "Sedan";
+        engineType = ?"2.0L TFSI";
+      },
+      {
+        id = "car-008";
+        make = "Volkswagen";
+        model = "Golf GTI";
+        generation = ?"Mk8";
+        yearStart = 2020;
+        yearEnd = null;
+        rarityTier = #uncommon;
+        baseXP = 140;
+        category = "Hot Hatch";
+        engineType = ?"2.0L TSI";
+      },
+      {
+        id = "car-009";
+        make = "Porsche";
+        model = "911";
+        generation = ?"992";
+        yearStart = 2019;
+        yearEnd = null;
+        rarityTier = #rare;
+        baseXP = 350;
+        category = "Sports Car";
+        engineType = ?"3.0L Flat-6";
+      },
+      {
+        id = "car-010";
+        make = "BMW";
+        model = "M3";
+        generation = ?"G80";
+        yearStart = 2021;
+        yearEnd = null;
+        rarityTier = #rare;
+        baseXP = 380;
+        category = "Sport Sedan";
+        engineType = ?"3.0L S58";
+      },
+      {
+        id = "car-011";
+        make = "Ferrari";
+        model = "Roma";
+        generation = null;
+        yearStart = 2020;
+        yearEnd = null;
+        rarityTier = #rare;
+        baseXP = 500;
+        category = "Grand Tourer";
+        engineType = ?"3.9L V8";
+      },
+      {
+        id = "car-012";
+        make = "Lamborghini";
+        model = "Huracan";
+        generation = ?"EVO";
+        yearStart = 2019;
+        yearEnd = null;
+        rarityTier = #rare;
+        baseXP = 480;
+        category = "Supercar";
+        engineType = ?"5.2L V10";
+      },
+      {
+        id = "car-013";
+        make = "Ferrari";
+        model = "SF90 Stradale";
+        generation = null;
+        yearStart = 2020;
+        yearEnd = null;
+        rarityTier = #ultraRare;
+        baseXP = 800;
+        category = "Hybrid Supercar";
+        engineType = ?"4.0L V8 Hybrid";
+      },
+      {
+        id = "car-014";
+        make = "Lamborghini";
+        model = "Aventador SVJ";
+        generation = null;
+        yearStart = 2018;
+        yearEnd = ?2021;
+        rarityTier = #ultraRare;
+        baseXP = 850;
+        category = "Supercar";
+        engineType = ?"6.5L V12";
+      },
+      {
+        id = "car-015";
+        make = "McLaren";
+        model = "765LT";
+        generation = null;
+        yearStart = 2020;
+        yearEnd = null;
+        rarityTier = #ultraRare;
+        baseXP = 820;
+        category = "Supercar";
+        engineType = ?"4.0L M840T";
+      },
+      {
+        id = "car-016";
+        make = "Bugatti";
+        model = "Chiron";
+        generation = null;
+        yearStart = 2016;
+        yearEnd = null;
+        rarityTier = #ultraRare;
+        baseXP = 1200;
+        category = "Hypercar";
+        engineType = ?"8.0L W16";
+      },
+      {
+        id = "car-017";
+        make = "Pagani";
+        model = "Huayra Roadster BC";
+        generation = null;
+        yearStart = 2019;
+        yearEnd = ?2021;
+        rarityTier = #legendary;
+        baseXP = 2000;
+        category = "Hypercar";
+        engineType = ?"6.0L AMG V12";
+      },
+      {
+        id = "car-018";
+        make = "Koenigsegg";
+        model = "Jesko";
+        generation = null;
+        yearStart = 2020;
+        yearEnd = null;
+        rarityTier = #legendary;
+        baseXP = 2500;
+        category = "Hypercar";
+        engineType = ?"5.0L Twin-Turbo V8";
+      },
+      {
+        id = "car-019";
+        make = "Bugatti";
+        model = "La Voiture Noire";
+        generation = null;
+        yearStart = 2019;
+        yearEnd = ?2019;
+        rarityTier = #legendary;
+        baseXP = 5000;
+        category = "One-Off Hypercar";
+        engineType = ?"8.0L W16";
+      },
+      {
+        id = "car-020";
+        make = "Ferrari";
+        model = "Monza SP1";
+        generation = null;
+        yearStart = 2018;
+        yearEnd = ?2019;
+        rarityTier = #legendary;
+        baseXP = 3000;
+        category = "Limited Series";
+        engineType = ?"6.5L V12";
+      },
+    ];
+
+    for (car in carArray.values()) {
+      cars.add(car.id, car);
+    };
   };
 
   public shared ({ caller }) func seedCars(carsData : [Car]) : async () {
@@ -406,7 +668,7 @@ actor {
 
     let profile = switch (users.get(caller)) {
       case (null) { Runtime.trap("User profile not found") };
-      case (?user) { user };
+      case (?profile) { profile };
     };
 
     let car = switch (cars.get(submission.carId)) {
@@ -425,7 +687,7 @@ actor {
     };
 
     let spotId = caller.toText() # "-" # Time.now().toText();
-    
+
     let spot : Spot = {
       id = spotId;
       userId = caller;
@@ -445,16 +707,22 @@ actor {
       bonuses = [];
     };
 
+    // FIXED: Recalculate level after awarding XP
+    let newXP = profile.xp + xpAwarded;
+    let calculatedLevel = newXP / 1000 + 1;
+    let newLevel = if (calculatedLevel > 50) { 50 } else { calculatedLevel };
+
     let updatedProfile : UserProfile = {
       profile with
-      xp = profile.xp + xpAwarded;
+      xp = newXP;
       gears = profile.gears + gearsAwarded;
       totalSpots = profile.totalSpots + 1;
+      level = newLevel;
     };
 
     users.add(caller, updatedProfile);
     spots.add(spotId, spot);
-    
+
     spot;
   };
 
@@ -612,7 +880,7 @@ actor {
   public query ({ caller }) func getLeaderboard(scope : { #city : Text; #global }, timeFilter : { #daily; #weekly; #allTime }, page : Nat, pageSize : Nat) : async [LeaderboardEntry] {
     // Public leaderboard - anyone can view
     let allUsers = users.values().toArray();
-    
+
     let filteredUsers = switch (scope) {
       case (#city(cityName)) {
         allUsers.filter(func(user) { user.city == cityName });
@@ -620,10 +888,11 @@ actor {
       case (#global) { allUsers };
     };
 
+    // FIXED: Use user.id instead of hardcoded Principal
     let entries = filteredUsers.map(
       func(user : UserProfile) : LeaderboardEntry {
         {
-          userId = Principal.fromText("aaaaa-aa"); // Placeholder - need to store userId with profile
+          userId = user.id;
           username = user.username;
           displayName = user.displayName;
           level = user.level;

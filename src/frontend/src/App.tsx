@@ -13,6 +13,7 @@ import { BottomNav } from "./components/app/BottomNav";
 import { SpotFlow } from "./components/app/SpotFlow";
 import { useInternetIdentity } from "./hooks/useInternetIdentity";
 import { useMyProfile } from "./hooks/useQueries";
+import { CarsProvider } from "./lib/CarsContext";
 import { AuthPage } from "./pages/AuthPage";
 import { ChallengesPage } from "./pages/ChallengesPage";
 import { FeedPage } from "./pages/FeedPage";
@@ -144,7 +145,9 @@ function AppWithAuth() {
 
   return (
     <>
-      <RouterProvider router={router} />
+      <CarsProvider>
+        <RouterProvider router={router} />
+      </CarsProvider>
       <Toaster
         position="top-center"
         theme="dark"

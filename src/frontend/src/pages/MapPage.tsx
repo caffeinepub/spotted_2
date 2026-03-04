@@ -16,7 +16,8 @@ import { RarityBadge } from "../components/app/RarityBadge";
 import { SpotDetailModal } from "../components/app/SpotDetailModal";
 import { resolveBlobUrl } from "../hooks/useBlobStorage";
 import { usePublicSpots } from "../hooks/useQueries";
-import { CAR_MAKES, MOCK_CARS, RARITY_CONFIG } from "../lib/mockData";
+import { useCars } from "../lib/CarsContext";
+import { RARITY_CONFIG } from "../lib/mockData";
 
 type RarityFilter = "all" | "rare_plus" | "ultra_plus" | "legendary_only";
 type TimeFilter = "all" | "today" | "week";
@@ -39,7 +40,8 @@ function SpotMapCard({
   onClick,
 }: { spot: Spot; onClick: (s: Spot) => void }) {
   const [photoUrl, setPhotoUrl] = useState("");
-  const car = MOCK_CARS.find((c) => c.id === spot.carId);
+  const { carsMap } = useCars();
+  const car = carsMap.get(spot.carId);
 
   useEffect(() => {
     if (spot.photoBlobId) {
@@ -113,9 +115,11 @@ export function MapPage() {
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
 
   const { data: spots = [], isLoading } = usePublicSpots();
+  const { carsMap, carsList } = useCars();
+  const carMakes = [...new Set(carsList.map((c) => c.make))].sort();
 
   const filteredSpots = spots.filter((spot) => {
-    const car = MOCK_CARS.find((c) => c.id === spot.carId);
+    const car = carsMap.get(spot.carId);
     if (!car) return false;
 
     // Rarity filter
@@ -219,7 +223,7 @@ export function MapPage() {
               <SelectItem value="all" className="text-sm">
                 All Makes
               </SelectItem>
-              {CAR_MAKES.map((make) => (
+              {carMakes.map((make) => (
                 <SelectItem key={make} value={make} className="text-sm">
                   {make}
                 </SelectItem>

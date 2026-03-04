@@ -30,16 +30,13 @@ import {
   useMySpots,
   useUpdateProfile,
 } from "../hooks/useQueries";
-import {
-  MOCK_CARS,
-  getLevelTitle,
-  getXPForLevel,
-  getXPProgress,
-} from "../lib/mockData";
+import { useCars } from "../lib/CarsContext";
+import { getLevelTitle, getXPForLevel, getXPProgress } from "../lib/mockData";
 
 function SpotThumb({ spot, onClick }: { spot: Spot; onClick: () => void }) {
   const [photoUrl, setPhotoUrl] = useState("");
-  const car = MOCK_CARS.find((c) => c.id === spot.carId);
+  const { carsMap } = useCars();
+  const car = carsMap.get(spot.carId);
 
   useEffect(() => {
     if (spot.photoBlobId) {
@@ -148,9 +145,11 @@ export function ProfilePage({ userId }: ProfilePageProps) {
   const isOwnProfile = !userId;
   const profile = isOwnProfile ? myProfile : null;
 
+  const profileId = myProfile?.id ?? null;
+
   const mySpots = useMySpots();
-  const followersQuery = useFollowers(null);
-  const followingQuery = useFollowing(null);
+  const followersQuery = useFollowers(profileId);
+  const followingQuery = useFollowing(profileId);
 
   const spots = mySpots.data ?? [];
   const followers = followersQuery.data ?? [];

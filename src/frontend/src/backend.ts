@@ -153,6 +153,7 @@ export interface Spot {
     approxLon: number;
 }
 export interface UserProfile {
+    id: Principal;
     xp: bigint;
     bio: string;
     username: string;
@@ -208,6 +209,7 @@ export interface backendInterface {
     createProfile(username: string, displayName: string, city: string, bio: string): Promise<void>;
     followUser(targetUserId: Principal): Promise<void>;
     getActivityFeed(page: bigint, pageSize: bigint): Promise<Array<Spot>>;
+    getAllCars(): Promise<Array<Car>>;
     getAllSpots(): Promise<Array<Spot>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
@@ -231,6 +233,7 @@ export interface backendInterface {
     getSpot(spotId: string): Promise<Spot>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     getUserSpots(userId: Principal, page: bigint, pageSize: bigint): Promise<Array<Spot>>;
+    initializeCarDatabase(): Promise<void>;
     isCallerAdmin(): Promise<boolean>;
     likeSpot(spotId: string): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
@@ -410,6 +413,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getAllCars(): Promise<Array<Car>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllCars();
+                return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllCars();
+            return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async getAllSpots(): Promise<Array<Spot>> {
         if (this.processError) {
             try {
@@ -428,42 +445,42 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getCallerUserProfile();
-                return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getCallerUserProfile();
-            return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
         }
     }
     async getCallerUserRole(): Promise<UserRole> {
         if (this.processError) {
             try {
                 const result = await this.actor.getCallerUserRole();
-                return from_candid_UserRole_n14(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRole_n19(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getCallerUserRole();
-            return from_candid_UserRole_n14(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRole_n19(this._uploadFile, this._downloadFile, result);
         }
     }
     async getCarById(arg0: string): Promise<Car> {
         if (this.processError) {
             try {
                 const result = await this.actor.getCarById(arg0);
-                return from_candid_Car_n16(this._uploadFile, this._downloadFile, result);
+                return from_candid_Car_n11(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getCarById(arg0);
-            return from_candid_Car_n16(this._uploadFile, this._downloadFile, result);
+            return from_candid_Car_n11(this._uploadFile, this._downloadFile, result);
         }
     }
     async getCarMakes(): Promise<Array<string>> {
@@ -483,15 +500,15 @@ export class Backend implements backendInterface {
     async getCarsByRarity(arg0: RarityTier): Promise<Array<Car>> {
         if (this.processError) {
             try {
-                const result = await this.actor.getCarsByRarity(to_candid_RarityTier_n20(this._uploadFile, this._downloadFile, arg0));
-                return from_candid_vec_n22(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.getCarsByRarity(to_candid_RarityTier_n21(this._uploadFile, this._downloadFile, arg0));
+                return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getCarsByRarity(to_candid_RarityTier_n20(this._uploadFile, this._downloadFile, arg0));
-            return from_candid_vec_n22(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.getCarsByRarity(to_candid_RarityTier_n21(this._uploadFile, this._downloadFile, arg0));
+            return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
         }
     }
     async getFollowers(arg0: Principal): Promise<Array<UserProfile>> {
@@ -546,14 +563,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getMyProfile();
-                return from_candid_UserProfile_n11(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserProfile_n17(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getMyProfile();
-            return from_candid_UserProfile_n11(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserProfile_n17(this._uploadFile, this._downloadFile, result);
         }
     }
     async getMySpots(arg0: bigint, arg1: bigint): Promise<Array<Spot>> {
@@ -574,14 +591,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getProfile(arg0);
-                return from_candid_UserProfile_n11(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserProfile_n17(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getProfile(arg0);
-            return from_candid_UserProfile_n11(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserProfile_n17(this._uploadFile, this._downloadFile, result);
         }
     }
     async getPublicSpots(arg0: bigint, arg1: bigint): Promise<Array<Spot>> {
@@ -630,14 +647,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getUserProfile(arg0);
-                return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getUserProfile(arg0);
-            return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n16(this._uploadFile, this._downloadFile, result);
         }
     }
     async getUserSpots(arg0: Principal, arg1: bigint, arg2: bigint): Promise<Array<Spot>> {
@@ -651,6 +668,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.getUserSpots(arg0, arg1, arg2);
+            return result;
+        }
+    }
+    async initializeCarDatabase(): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.initializeCarDatabase();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.initializeCarDatabase();
             return result;
         }
     }
@@ -753,26 +784,26 @@ export class Backend implements backendInterface {
         }
     }
 }
-function from_candid_Car_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Car): Car {
-    return from_candid_record_n17(_uploadFile, _downloadFile, value);
-}
-function from_candid_RarityTier_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _RarityTier): RarityTier {
-    return from_candid_variant_n19(_uploadFile, _downloadFile, value);
-}
-function from_candid_UserProfile_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserProfile): UserProfile {
+function from_candid_Car_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Car): Car {
     return from_candid_record_n12(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRole_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
+function from_candid_RarityTier_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _RarityTier): RarityTier {
     return from_candid_variant_n15(_uploadFile, _downloadFile, value);
+}
+function from_candid_UserProfile_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserProfile): UserProfile {
+    return from_candid_record_n18(_uploadFile, _downloadFile, value);
+}
+function from_candid_UserRole_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
+    return from_candid_variant_n20(_uploadFile, _downloadFile, value);
 }
 function from_candid__CaffeineStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __CaffeineStorageRefillResult): _CaffeineStorageRefillResult {
     return from_candid_record_n5(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
-    return value.length === 0 ? null : from_candid_UserProfile_n11(_uploadFile, _downloadFile, value[0]);
-}
 function from_candid_opt_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
     return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
+    return value.length === 0 ? null : from_candid_UserProfile_n17(_uploadFile, _downloadFile, value[0]);
 }
 function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
     return value.length === 0 ? null : value[0];
@@ -781,57 +812,6 @@ function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Ar
     return value.length === 0 ? null : value[0];
 }
 function from_candid_record_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    xp: bigint;
-    bio: string;
-    username: string;
-    displayName: string;
-    city: string;
-    badges: Array<string>;
-    level: bigint;
-    totalSpots: bigint;
-    gears: bigint;
-    spotStreak: bigint;
-    rareSpots: bigint;
-    lastSpotDate: [] | [string];
-    followers: Array<Principal>;
-    following: Array<Principal>;
-    avatarBlobId: [] | [string];
-}): {
-    xp: bigint;
-    bio: string;
-    username: string;
-    displayName: string;
-    city: string;
-    badges: Array<string>;
-    level: bigint;
-    totalSpots: bigint;
-    gears: bigint;
-    spotStreak: bigint;
-    rareSpots: bigint;
-    lastSpotDate?: string;
-    followers: Array<Principal>;
-    following: Array<Principal>;
-    avatarBlobId?: string;
-} {
-    return {
-        xp: value.xp,
-        bio: value.bio,
-        username: value.username,
-        displayName: value.displayName,
-        city: value.city,
-        badges: value.badges,
-        level: value.level,
-        totalSpots: value.totalSpots,
-        gears: value.gears,
-        spotStreak: value.spotStreak,
-        rareSpots: value.rareSpots,
-        lastSpotDate: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.lastSpotDate)),
-        followers: value.followers,
-        following: value.following,
-        avatarBlobId: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.avatarBlobId))
-    };
-}
-function from_candid_record_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: string;
     model: string;
     yearEnd: [] | [bigint];
@@ -861,10 +841,64 @@ function from_candid_record_n17(_uploadFile: (file: ExternalBlob) => Promise<Uin
         make: value.make,
         generation: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.generation)),
         baseXP: value.baseXP,
-        rarityTier: from_candid_RarityTier_n18(_uploadFile, _downloadFile, value.rarityTier),
+        rarityTier: from_candid_RarityTier_n14(_uploadFile, _downloadFile, value.rarityTier),
         category: value.category,
         yearStart: value.yearStart,
         engineType: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.engineType))
+    };
+}
+function from_candid_record_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: Principal;
+    xp: bigint;
+    bio: string;
+    username: string;
+    displayName: string;
+    city: string;
+    badges: Array<string>;
+    level: bigint;
+    totalSpots: bigint;
+    gears: bigint;
+    spotStreak: bigint;
+    rareSpots: bigint;
+    lastSpotDate: [] | [string];
+    followers: Array<Principal>;
+    following: Array<Principal>;
+    avatarBlobId: [] | [string];
+}): {
+    id: Principal;
+    xp: bigint;
+    bio: string;
+    username: string;
+    displayName: string;
+    city: string;
+    badges: Array<string>;
+    level: bigint;
+    totalSpots: bigint;
+    gears: bigint;
+    spotStreak: bigint;
+    rareSpots: bigint;
+    lastSpotDate?: string;
+    followers: Array<Principal>;
+    following: Array<Principal>;
+    avatarBlobId?: string;
+} {
+    return {
+        id: value.id,
+        xp: value.xp,
+        bio: value.bio,
+        username: value.username,
+        displayName: value.displayName,
+        city: value.city,
+        badges: value.badges,
+        level: value.level,
+        totalSpots: value.totalSpots,
+        gears: value.gears,
+        spotStreak: value.spotStreak,
+        rareSpots: value.rareSpots,
+        lastSpotDate: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.lastSpotDate)),
+        followers: value.followers,
+        following: value.following,
+        avatarBlobId: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.avatarBlobId))
     };
 }
 function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -880,15 +914,6 @@ function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint
     };
 }
 function from_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    admin: null;
-} | {
-    user: null;
-} | {
-    guest: null;
-}): UserRole {
-    return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
-}
-function from_candid_variant_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     ultraRare: null;
 } | {
     legendary: null;
@@ -901,17 +926,26 @@ function from_candid_variant_n19(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): RarityTier {
     return "ultraRare" in value ? RarityTier.ultraRare : "legendary" in value ? RarityTier.legendary : "rare" in value ? RarityTier.rare : "common" in value ? RarityTier.common : "uncommon" in value ? RarityTier.uncommon : value;
 }
-function from_candid_vec_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Car>): Array<Car> {
-    return value.map((x)=>from_candid_Car_n16(_uploadFile, _downloadFile, x));
+function from_candid_variant_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    admin: null;
+} | {
+    user: null;
+} | {
+    guest: null;
+}): UserRole {
+    return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
+}
+function from_candid_vec_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Car>): Array<Car> {
+    return value.map((x)=>from_candid_Car_n11(_uploadFile, _downloadFile, x));
 }
 function from_candid_vec_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_UserProfile>): Array<UserProfile> {
-    return value.map((x)=>from_candid_UserProfile_n11(_uploadFile, _downloadFile, x));
+    return value.map((x)=>from_candid_UserProfile_n17(_uploadFile, _downloadFile, x));
 }
 function to_candid_Car_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Car): _Car {
     return to_candid_record_n30(_uploadFile, _downloadFile, value);
 }
-function to_candid_RarityTier_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: RarityTier): _RarityTier {
-    return to_candid_variant_n21(_uploadFile, _downloadFile, value);
+function to_candid_RarityTier_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: RarityTier): _RarityTier {
+    return to_candid_variant_n22(_uploadFile, _downloadFile, value);
 }
 function to_candid_UpdateProfileInput_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UpdateProfileInput): _UpdateProfileInput {
     return to_candid_record_n32(_uploadFile, _downloadFile, value);
@@ -929,6 +963,7 @@ function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Arra
     return value === null ? candid_none() : candid_some(to_candid__CaffeineStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
 function to_candid_record_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: Principal;
     xp: bigint;
     bio: string;
     username: string;
@@ -945,6 +980,7 @@ function to_candid_record_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8
     following: Array<Principal>;
     avatarBlobId?: string;
 }): {
+    id: Principal;
     xp: bigint;
     bio: string;
     username: string;
@@ -962,6 +998,7 @@ function to_candid_record_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8
     avatarBlobId: [] | [string];
 } {
     return {
+        id: value.id,
         xp: value.xp,
         bio: value.bio,
         username: value.username,
@@ -1018,7 +1055,7 @@ function to_candid_record_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         make: value.make,
         generation: value.generation ? candid_some(value.generation) : candid_none(),
         baseXP: value.baseXP,
-        rarityTier: to_candid_RarityTier_n20(_uploadFile, _downloadFile, value.rarityTier),
+        rarityTier: to_candid_RarityTier_n21(_uploadFile, _downloadFile, value.rarityTier),
         category: value.category,
         yearStart: value.yearStart,
         engineType: value.engineType ? candid_some(value.engineType) : candid_none()
@@ -1042,7 +1079,7 @@ function to_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         avatarBlobId: value.avatarBlobId ? candid_some(value.avatarBlobId) : candid_none()
     };
 }
-function to_candid_variant_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: RarityTier): {
+function to_candid_variant_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: RarityTier): {
     ultraRare: null;
 } | {
     legendary: null;

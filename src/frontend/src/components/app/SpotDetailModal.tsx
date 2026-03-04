@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import type { Spot } from "../../backend.d";
 import { resolveBlobUrl } from "../../hooks/useBlobStorage";
 import { useAddComment, useLikeSpot } from "../../hooks/useQueries";
-import { MOCK_CARS } from "../../lib/mockData";
+import { useCars } from "../../lib/CarsContext";
 import { RarityBadge } from "./RarityBadge";
 
 interface SpotDetailModalProps {
@@ -42,8 +42,9 @@ export function SpotDetailModal({ spot, onClose }: SpotDetailModalProps) {
   const [liked, setLiked] = useState(false);
   const likeSpot = useLikeSpot();
   const addComment = useAddComment();
+  const { carsMap } = useCars();
 
-  const car = spot ? MOCK_CARS.find((c) => c.id === spot.carId) : null;
+  const car = spot ? (carsMap.get(spot.carId) ?? null) : null;
 
   useEffect(() => {
     if (spot?.photoBlobId) {

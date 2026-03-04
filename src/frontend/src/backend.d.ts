@@ -60,6 +60,7 @@ export interface Spot {
     approxLon: number;
 }
 export interface UserProfile {
+    id: Principal;
     xp: bigint;
     bio: string;
     username: string;
@@ -108,6 +109,7 @@ export interface backendInterface {
     createProfile(username: string, displayName: string, city: string, bio: string): Promise<void>;
     followUser(targetUserId: Principal): Promise<void>;
     getActivityFeed(page: bigint, pageSize: bigint): Promise<Array<Spot>>;
+    getAllCars(): Promise<Array<Car>>;
     getAllSpots(): Promise<Array<Spot>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
@@ -131,6 +133,7 @@ export interface backendInterface {
     getSpot(spotId: string): Promise<Spot>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     getUserSpots(userId: Principal, page: bigint, pageSize: bigint): Promise<Array<Spot>>;
+    initializeCarDatabase(): Promise<void>;
     isCallerAdmin(): Promise<boolean>;
     likeSpot(spotId: string): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;

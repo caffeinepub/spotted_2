@@ -1,6 +1,7 @@
 import type { Principal } from "@icp-sdk/core/principal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  Car,
   LeaderboardEntry,
   RarityTier,
   Spot,
@@ -363,6 +364,39 @@ export function useUnfollowUser() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["myProfile"] });
+    },
+  });
+}
+
+// ─── All Cars Query ───────────────────────────────────────────────────
+
+export function useAllCars() {
+  const { actor, isFetching } = useActor();
+  return useQuery<Car[]>({
+    queryKey: ["allCars"],
+    queryFn: async () => {
+      if (!actor) return [];
+      try {
+        return await actor.getAllCars();
+      } catch {
+        return [];
+      }
+    },
+    enabled: !!actor && !isFetching,
+    staleTime: 10 * 60 * 1000, // cache 10 min
+  });
+}
+
+export function useInitializeCars() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!actor) throw new Error("Not connected");
+      return actor.initializeCarDatabase();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["allCars"] });
     },
   });
 }

@@ -229,9 +229,7 @@ export function LeaderboardPage() {
     city: cityInput || (myProfile?.city ?? ""),
   };
 
-  // Kept for potential future use
-  const _activeLeaderboardScope =
-    activeScope === "global" ? globalScope : cityScope;
+  const currentUserId = myProfile?.id?.toString();
 
   return (
     <div className="flex flex-col h-[100dvh] bg-background pb-16">
@@ -307,7 +305,7 @@ export function LeaderboardPage() {
           <LeaderboardList
             scope={globalScope}
             timeFilter={timeFilter}
-            currentUserId={undefined}
+            currentUserId={currentUserId}
           />
         </TabsContent>
 
@@ -318,7 +316,7 @@ export function LeaderboardPage() {
           <LeaderboardList
             scope={cityScope}
             timeFilter={timeFilter}
-            currentUserId={undefined}
+            currentUserId={currentUserId}
           />
         </TabsContent>
       </Tabs>

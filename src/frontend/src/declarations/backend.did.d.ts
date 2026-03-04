@@ -77,6 +77,7 @@ export interface UpdateProfileInput {
   'avatarBlobId' : [] | [string],
 }
 export interface UserProfile {
+  'id' : Principal,
   'xp' : bigint,
   'bio' : string,
   'username' : string,
@@ -129,6 +130,7 @@ export interface _SERVICE {
   'createProfile' : ActorMethod<[string, string, string, string], undefined>,
   'followUser' : ActorMethod<[Principal], undefined>,
   'getActivityFeed' : ActorMethod<[bigint, bigint], Array<Spot>>,
+  'getAllCars' : ActorMethod<[], Array<Car>>,
   'getAllSpots' : ActorMethod<[], Array<Spot>>,
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
@@ -157,6 +159,7 @@ export interface _SERVICE {
   'getSpot' : ActorMethod<[string], Spot>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'getUserSpots' : ActorMethod<[Principal, bigint, bigint], Array<Spot>>,
+  'initializeCarDatabase' : ActorMethod<[], undefined>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
   'likeSpot' : ActorMethod<[string], undefined>,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,

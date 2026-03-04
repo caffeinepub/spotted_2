@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -11,7 +10,9 @@ import {
   Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { MOCK_CHALLENGES } from "../lib/mockData";
+import { RarityTier } from "../backend.d";
+import { useMySpots } from "../hooks/useQueries";
+import { useCars } from "../lib/CarsContext";
 
 interface Challenge {
   id: string;
@@ -117,12 +118,116 @@ function ChallengeCard({
 
 export function ChallengesPage() {
   const navigate = useNavigate();
+  const { data: mySpots = [] } = useMySpots(0);
+  const { carsMap } = useCars();
 
-  const totalChallenges =
-    MOCK_CHALLENGES.daily.length + MOCK_CHALLENGES.weekly.length;
+  // Time boundaries
+  const now = Date.now();
+  const todayStart = now - (now % 86400000); // start of today UTC
+  const weekStart = now - 7 * 86400000;
+
+  // Spots today & this week
+  const spotsToday = mySpots.filter(
+    (s) => Number(s.timestamp) / 1_000_000 >= todayStart,
+  );
+  const spotsThisWeek = mySpots.filter(
+    (s) => Number(s.timestamp) / 1_000_000 >= weekStart,
+  );
+
+  // Count by rarity
+  const rareSpotsCounts = {
+    rare: spotsToday.filter((s) => {
+      const car = carsMap.get(s.carId);
+      return car?.rarityTier === RarityTier.rare;
+    }).length,
+    legendary: mySpots.filter((s) => {
+      const car = carsMap.get(s.carId);
+      return car?.rarityTier === RarityTier.legendary;
+    }).length,
+  };
+
+  // Count unique makes this week
+  const uniqueMakesThisWeek = new Set(
+    spotsThisWeek.map((s) => carsMap.get(s.carId)?.make).filter(Boolean),
+  ).size;
+
+  // Total likes on my spots
+  const totalLikesOnMySpots = mySpots.reduce(
+    (sum, s) => sum + s.likes.length,
+    0,
+  );
+
+  const challenges = {
+    daily: [
+      {
+        id: "d1",
+        title: "Spot 3 cars today",
+        progress: Math.min(spotsToday.length, 3),
+        total: 3,
+        reward: "150 XP",
+      },
+      {
+        id: "d2",
+        title: "Spot a Rare car",
+        progress: Math.min(rareSpotsCounts.rare, 1),
+        total: 1,
+        reward: "500 XP + Rare Badge",
+      },
+      {
+        id: "d3",
+        title: "Spot a European brand",
+        progress: Math.min(
+          spotsToday.filter((s) => {
+            const make = carsMap.get(s.carId)?.make ?? "";
+            return [
+              "BMW",
+              "Mercedes-Benz",
+              "Audi",
+              "Volkswagen",
+              "Porsche",
+              "Ferrari",
+              "Lamborghini",
+              "McLaren",
+              "Bugatti",
+              "Pagani",
+              "Koenigsegg",
+            ].includes(make);
+          }).length,
+          3,
+        ),
+        total: 3,
+        reward: "200 XP",
+      },
+    ],
+    weekly: [
+      {
+        id: "w1",
+        title: "Spot 10 different makes",
+        progress: Math.min(uniqueMakesThisWeek, 10),
+        total: 10,
+        reward: "1000 XP",
+      },
+      {
+        id: "w2",
+        title: "Spot a Legendary car",
+        progress: Math.min(rareSpotsCounts.legendary, 1),
+        total: 1,
+        reward: "5000 XP + Legend Badge",
+      },
+      {
+        id: "w3",
+        title: "Get 50 likes on your spots",
+        progress: Math.min(totalLikesOnMySpots, 50),
+        total: 50,
+        reward: "800 XP",
+      },
+    ],
+  };
+
+  const totalChallenges = challenges.daily.length + challenges.weekly.length;
   const completedChallenges = [
-    ...MOCK_CHALLENGES.daily,
-    ...MOCK_CHALLENGES.weekly,
+    ...challenges.daily,
+    ...challenges.weekly,
   ].filter((c) => c.progress >= c.total).length;
 
   return (
@@ -189,7 +294,7 @@ export function ChallengesPage() {
             </span>
           </div>
           <div className="space-y-3">
-            {MOCK_CHALLENGES.daily.map((c, i) => (
+            {challenges.daily.map((c, i) => (
               <ChallengeCard key={c.id} challenge={c} index={i} type="daily" />
             ))}
           </div>
@@ -207,11 +312,11 @@ export function ChallengesPage() {
             </span>
           </div>
           <div className="space-y-3">
-            {MOCK_CHALLENGES.weekly.map((c, i) => (
+            {challenges.weekly.map((c, i) => (
               <ChallengeCard
                 key={c.id}
                 challenge={c}
-                index={i + MOCK_CHALLENGES.daily.length}
+                index={i + challenges.daily.length}
                 type="weekly"
               />
             ))}

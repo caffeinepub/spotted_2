@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import type { Spot } from "../../backend.d";
 import { resolveBlobUrl } from "../../hooks/useBlobStorage";
 import { useLikeSpot } from "../../hooks/useQueries";
-import { MOCK_CARS, RARITY_CONFIG } from "../../lib/mockData";
+import { useCars } from "../../lib/CarsContext";
+import { RARITY_CONFIG } from "../../lib/mockData";
 import { RarityBadge } from "./RarityBadge";
 
 interface SpotCardProps {
@@ -35,8 +36,9 @@ export function SpotCard({
   const [photoUrl, setPhotoUrl] = useState<string>("");
   const [liked, setLiked] = useState(false);
   const likeSpot = useLikeSpot();
+  const { carsMap } = useCars();
 
-  const car = MOCK_CARS.find((c) => c.id === spot.carId);
+  const car = carsMap.get(spot.carId);
   const rarityConfig = car ? RARITY_CONFIG[car.rarityTier] : null;
 
   useEffect(() => {
