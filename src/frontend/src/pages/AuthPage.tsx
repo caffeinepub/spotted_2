@@ -4,8 +4,9 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { CameraIcon, Loader2, MapIcon, Trophy, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useActor } from "../hooks/useActor";
 import { useInternetIdentity } from "../hooks/useInternetIdentity";
 import { useCreateProfile } from "../hooks/useQueries";
 
@@ -25,6 +26,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
 
   const { login, isLoggingIn, isLoginSuccess, identity, isInitializing } =
     useInternetIdentity();
+  const { isFetching: isActorLoading } = useActor();
   const createProfile = useCreateProfile();
 
   const handleLogin = () => {
@@ -59,10 +61,12 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
     }
   };
 
-  // Show register form after login
-  if (isLoginSuccess && identity && view !== "register") {
-    setView("register");
-  }
+  // Show register form after login (useEffect to avoid setState-during-render)
+  useEffect(() => {
+    if (isLoginSuccess && identity && view !== "register") {
+      setView("register");
+    }
+  }, [isLoginSuccess, identity, view]);
 
   const features = [
     { id: "f1", icon: CameraIcon, text: "Photograph rare cars in the wild" },
@@ -284,10 +288,19 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                 <Button
                   data-ocid="auth.register_submit"
                   type="submit"
-                  disabled={isCreatingProfile || createProfile.isPending}
+                  disabled={
+                    isCreatingProfile ||
+                    createProfile.isPending ||
+                    isActorLoading
+                  }
                   className="w-full h-14 text-base font-bold bg-neon-cyan text-background hover:bg-neon-cyan/90"
                 >
-                  {isCreatingProfile || createProfile.isPending ? (
+                  {isActorLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Connecting...
+                    </>
+                  ) : isCreatingProfile || createProfile.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Creating...

@@ -11,6 +11,7 @@ import { AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { BottomNav } from "./components/app/BottomNav";
 import { SpotFlow } from "./components/app/SpotFlow";
+import { useActor } from "./hooks/useActor";
 import { useInternetIdentity } from "./hooks/useInternetIdentity";
 import { useMyProfile } from "./hooks/useQueries";
 import { CarsProvider } from "./lib/CarsContext";
@@ -111,6 +112,7 @@ declare module "@tanstack/react-router" {
 
 function AppWithAuth() {
   const { identity, isInitializing } = useInternetIdentity();
+  const { isFetching: isActorFetching } = useActor();
   const {
     data: myProfile,
     isLoading: profileLoading,
@@ -120,8 +122,11 @@ function AppWithAuth() {
   const isAuthenticated = !!identity;
   const hasProfile = !!myProfile;
 
-  // Show loading spinner while initializing
-  if (isInitializing || (isAuthenticated && profileLoading)) {
+  // Show loading spinner while initializing or while authenticated actor is setting up
+  if (
+    isInitializing ||
+    (isAuthenticated && (isActorFetching || profileLoading))
+  ) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
