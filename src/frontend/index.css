@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fonts ── */
+@font-face {
+  font-family: "Sora";
+  src: url("/assets/fonts/Sora.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/assets/fonts/GeistMono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── OKLCH Design Tokens ── */
+@layer base {
+  :root {
+    --radius: 0.75rem;
+
+    /* Dark gaming theme — deep charcoal base */
+    --background: 0.12 0.008 265;
+    --foreground: 0.97 0.005 265;
+
+    --card: 0.16 0.012 265;
+    --card-foreground: 0.95 0.005 265;
+
+    --popover: 0.18 0.012 265;
+    --popover-foreground: 0.95 0.005 265;
+
+    /* Cyan/electric primary */
+    --primary: 0.82 0.18 192;
+    --primary-foreground: 0.1 0.02 265;
+
+    --secondary: 0.22 0.015 265;
+    --secondary-foreground: 0.9 0.005 265;
+
+    --muted: 0.20 0.01 265;
+    --muted-foreground: 0.58 0.02 265;
+
+    /* Neon cyan accent */
+    --accent: 0.75 0.20 192;
+    --accent-foreground: 0.1 0.02 265;
+
+    --destructive: 0.62 0.22 25;
+    --destructive-foreground: 0.98 0 0;
+
+    --border: 0.28 0.015 265;
+    --input: 0.22 0.015 265;
+    --ring: 0.75 0.18 192;
+
+    /* Chart colors — rarity tiers */
+    --chart-1: 0.7 0.005 265;   /* common - slate */
+    --chart-2: 0.72 0.19 145;   /* uncommon - green */
+    --chart-3: 0.65 0.20 233;   /* rare - blue */
+    --chart-4: 0.65 0.25 295;   /* ultra rare - purple */
+    --chart-5: 0.82 0.18 85;    /* legendary - gold */
+
+    --sidebar: 0.14 0.01 265;
+    --sidebar-foreground: 0.95 0.005 265;
+    --sidebar-primary: 0.82 0.18 192;
+    --sidebar-primary-foreground: 0.1 0.02 265;
+    --sidebar-accent: 0.22 0.015 265;
+    --sidebar-accent-foreground: 0.9 0.005 265;
+    --sidebar-border: 0.28 0.015 265;
+    --sidebar-ring: 0.75 0.18 192;
+
+    /* Custom spotted tokens */
+    --neon-cyan: 0.82 0.22 192;
+    --neon-green: 0.82 0.22 145;
+    --neon-blue: 0.70 0.22 233;
+    --neon-purple: 0.68 0.28 295;
+    --neon-gold: 0.85 0.20 85;
+    --neon-red: 0.65 0.24 25;
+
+    --surface-1: 0.14 0.01 265;
+    --surface-2: 0.18 0.012 265;
+    --surface-3: 0.22 0.015 265;
+
+    --nav-height: 72px;
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Always dark mode for this gaming app */
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+
+  /* Mobile-first max-width container */
+  #root {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    position: relative;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  /* Rarity glow effects */
+  .glow-common {
+    box-shadow: 0 0 8px oklch(0.7 0.005 265 / 0.4);
+  }
+  .glow-uncommon {
+    box-shadow: 0 0 12px oklch(0.72 0.19 145 / 0.6);
+  }
+  .glow-rare {
+    box-shadow: 0 0 14px oklch(0.65 0.20 233 / 0.6);
+  }
+  .glow-ultrarare {
+    box-shadow: 0 0 18px oklch(0.65 0.25 295 / 0.7);
+  }
+  .glow-legendary {
+    box-shadow: 0 0 24px oklch(0.82 0.18 85 / 0.8), 0 0 48px oklch(0.82 0.18 85 / 0.3);
+  }
+  .glow-cyan {
+    box-shadow: 0 0 20px oklch(0.82 0.22 192 / 0.5);
+  }
+  .glow-cyan-sm {
+    box-shadow: 0 0 10px oklch(0.82 0.22 192 / 0.4);
+  }
+
+  /* Text glows */
+  .text-glow-gold {
+    text-shadow: 0 0 12px oklch(0.85 0.20 85 / 0.8);
+  }
+  .text-glow-cyan {
+    text-shadow: 0 0 10px oklch(0.82 0.22 192 / 0.7);
+  }
+
+  /* Noise texture overlay */
+  .noise-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.4;
+  }
+
+  /* Glass morphism */
+  .glass {
+    background: oklch(0.18 0.012 265 / 0.75);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid oklch(0.35 0.02 265 / 0.5);
+  }
+
+  .glass-nav {
+    background: oklch(0.12 0.008 265 / 0.88);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-top: 1px solid oklch(0.28 0.015 265 / 0.6);
+  }
+
+  /* Safe area padding */
+  .pb-safe {
+    padding-bottom: calc(var(--nav-height) + var(--safe-area-bottom));
+  }
+  .bottom-safe {
+    bottom: var(--safe-area-bottom);
+  }
+
+  /* Scrollable without scrollbar */
+  .scroll-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scroll-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px oklch(0.82 0.22 192 / 0.4); }
+  50% { box-shadow: 0 0 35px oklch(0.82 0.22 192 / 0.8), 0 0 60px oklch(0.82 0.22 192 / 0.3); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes legendary-pulse {
+  0%, 100% { box-shadow: 0 0 20px oklch(0.85 0.20 85 / 0.6), 0 0 40px oklch(0.85 0.20 85 / 0.2); }
+  50% { box-shadow: 0 0 35px oklch(0.85 0.20 85 / 0.9), 0 0 70px oklch(0.85 0.20 85 / 0.4); }
+}
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-legendary { animation: legendary-pulse 2s ease-in-out infinite; }
+
+@layer components {
+  .rarity-badge-common {
+    @apply bg-slate-700 text-slate-200 border border-slate-600;
+  }
+  .rarity-badge-uncommon {
+    background: oklch(0.72 0.19 145 / 0.2);
+    color: oklch(0.82 0.19 145);
+    border: 1px solid oklch(0.72 0.19 145 / 0.5);
+  }
+  .rarity-badge-rare {
+    background: oklch(0.65 0.20 233 / 0.2);
+    color: oklch(0.75 0.20 233);
+    border: 1px solid oklch(0.65 0.20 233 / 0.5);
+  }
+  .rarity-badge-ultrarare {
+    background: oklch(0.65 0.25 295 / 0.2);
+    color: oklch(0.75 0.25 295);
+    border: 1px solid oklch(0.65 0.25 295 / 0.5);
+  }
+  .rarity-badge-legendary {
+    background: oklch(0.82 0.18 85 / 0.2);
+    color: oklch(0.88 0.18 85);
+    border: 1px solid oklch(0.82 0.18 85 / 0.6);
+    animation: legendary-pulse 2s ease-in-out infinite;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.35 0.02 265);
+  border-radius: 2px;
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid oklch(0.82 0.22 192);
+  outline-offset: 2px;
+}
